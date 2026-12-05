@@ -17,7 +17,7 @@
         </form>
     </div>
 
-    <div class="mx-auto" style="max-width: 640px;">
+    <div class="mx-auto ranking-list" style="max-width: 640px;">
         @forelse ($rankings as $ranking)
             @php
                 $percent = $ranking['porcentaje_victoria'];

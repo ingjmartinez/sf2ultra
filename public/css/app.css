@@ -593,3 +593,196 @@
     background: var(--vz-card-bg, #212529);
     border-color: var(--vz-border-color, #32383e);
 }
+
+/* Touch-first application shell, including iPad in landscape. */
+.mobile-app {
+    --app-surface: #fff;
+    --app-canvas: #f3f5f9;
+    --app-ink: #202b40;
+    --app-muted: #637089;
+    --app-border: #e2e7ef;
+    --app-accent: #c62828;
+    background: var(--app-canvas);
+    color: var(--app-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+[data-layout-mode="dark"] .mobile-app {
+    --app-surface: #212936;
+    --app-canvas: #151c27;
+    --app-ink: #edf1f7;
+    --app-muted: #a7b3c7;
+    --app-border: #354052;
+    --app-accent: #ff8585;
+}
+
+.mobile-app .main-content { margin-left: 0 !important; }
+.mobile-app:not(.app-login) {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+.mobile-app #layout-wrapper {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.mobile-app #layout-wrapper > .main-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 20px;
+}
+.mobile-app #page-topbar {
+    position: relative;
+    flex: 0 0 auto;
+    left: 0 !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+    box-shadow: none;
+}
+.mobile-app .navbar-header {
+    height: 68px;
+    max-width: 1152px;
+    margin: auto;
+    padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+}
+.mobile-app .navbar-header > .d-flex { align-items: center; gap: 8px; }
+.mobile-app .navbar-brand-box,
+.mobile-app .footer,
+.mobile-app .vertical-overlay { display: none !important; }
+.app-brand { display: flex; align-items: center; gap: 10px; color: var(--app-ink); font-size: 15px; font-weight: 750; }
+.app-brand:hover { color: var(--app-ink); }
+.app-brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: #c62828; color: white; font-weight: 800; }
+.app-brand small { display: block; color: var(--app-muted); font-size: 11px; font-weight: 500; }
+.mobile-app .topbar-user { background: transparent; margin-left: 0 !important; }
+.mobile-app .user-name-text,
+.mobile-app .user-name-sub-text { display: none !important; }
+.mobile-app .page-content {
+    padding: 20px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+}
+.mobile-app .page-content > .container-fluid { max-width: 1120px; padding: 0; }
+.mobile-app .page-title-box { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 20px; }
+.mobile-app .page-title-box h4 { font-size: 23px; font-weight: 800; text-transform: none; margin: 0; }
+.app-season { font-size: 12px; font-weight: 600; color: var(--app-muted); }
+.mobile-app h2 { font-size: 20px; font-weight: 750; }
+.mobile-app .card { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 20px; box-shadow: 0 4px 18px rgb(20 35 60 / 4%); overflow: hidden; }
+.mobile-app .card-header { background: var(--app-surface); border-color: var(--app-border); gap: 12px; flex-wrap: wrap; }
+.mobile-app .btn { border-radius: 12px; }
+.mobile-app .btn:not(.btn-close), .mobile-app .page-link { min-height: 44px; }
+.mobile-app .btn-icon { min-width: 44px; }
+.mobile-app .form-control, .mobile-app .form-select { min-height: 48px; font-size: 16px; border-radius: 12px; }
+.mobile-app .form-check-input { width: 22px; height: 22px; }
+.mobile-app .form-check-label { min-height: 44px; padding: 4px 8px; }
+.mobile-app .dropdown-item { min-height: 48px; display: flex; align-items: center; }
+.mobile-app :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid #6588ed; outline-offset: 3px; }
+.app-skip-link { position: fixed; top: -80px; left: 16px; z-index: 1100; background: var(--app-surface); padding: 12px; border-radius: 12px; }
+.app-skip-link:focus { top: max(12px, env(safe-area-inset-top)); }
+
+.app-bottom-nav {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    z-index: 1030;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left));
+    border-top: 1px solid var(--app-border);
+    background: var(--app-surface);
+    box-shadow: 0 -4px 24px rgb(20 35 60 / 5%);
+}
+.app-nav-item { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; color: var(--app-muted); font-size: 11px; font-weight: 650; border-radius: 14px; }
+.app-nav-item i { font-size: 23px; line-height: 1.2; }
+.app-nav-item.active, .app-nav-item:hover { color: var(--app-accent); background: var(--app-canvas); }
+.app-nav-register i { background: #c62828; color: white; padding: 5px 17px; border-radius: 13px; }
+.app-nav-register { color: var(--app-accent); }
+.mobile-app .mobile-menu {
+    width: min(340px, 88vw) !important;
+    margin-left: 0 !important;
+    background: var(--app-surface);
+    color: var(--app-ink);
+    z-index: 1050;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: none;
+    transform: translateX(-100%) !important;
+}
+.mobile-app .mobile-menu.show { transform: none !important; }
+.mobile-menu .offcanvas-header { flex-shrink: 0; border-bottom: 1px solid var(--app-border); }
+.mobile-menu #scrollbar { height: auto !important; overflow-y: auto; flex: 1; }
+.mobile-app .mobile-menu .navbar-nav .nav-link { display: flex !important; align-items: center; gap: 8px; min-height: 48px; padding: 12px !important; }
+.mobile-app .mobile-menu .navbar-nav .nav-link span { display: inline !important; }
+.mobile-app .mobile-menu .menu-title { display: block !important; }
+.mobile-app .mobile-menu .nav-link i { min-width: 22px; font-size: 20px; }
+.mobile-app .modal-content { border-radius: 24px; border-color: var(--app-border); }
+.mobile-app .modal-header, .mobile-app .modal-footer { background: var(--app-surface); border-color: var(--app-border); }
+.mobile-app .btn-close { min-width: 44px; min-height: 44px; padding: 0; margin: -8px -8px -8px auto; }
+.mobile-app .modal-dialog { max-height: calc(100dvh - 32px); }
+.mobile-app .modal-content { max-height: calc(100dvh - 32px); }
+.mobile-app .modal-body { overflow-y: auto; overscroll-behavior-y: contain; }
+.mobile-app .modal-content > form { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.mobile-app .modal-footer { position: sticky; bottom: 0; flex-shrink: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.mobile-app .matches-filter { background: var(--app-surface); padding: 16px; border: 1px solid var(--app-border); border-radius: 18px; }
+.mobile-app .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 16px;
+    background: var(--app-surface);
+}
+.mobile-app .table { color: var(--app-ink); }
+.mobile-app .table th, .mobile-app .table td { padding: 12px; }
+.mobile-app .table-responsive:focus-visible { outline: 3px solid #6588ed; }
+
+@media (min-width: 768px) {
+    .app-bottom-nav { max-width: 600px; margin: 0 auto 16px; border: 1px solid var(--app-border); border-radius: 24px; }
+    .mobile-app .ranking-list { max-width: 800px !important; }
+}
+
+@media (max-width: 767.98px) {
+    .mobile-app .navbar-header { gap: 4px; }
+    .mobile-app .navbar-header > .d-flex { gap: 2px; }
+    .mobile-app .page-title-box h4 { font-size: 21px; }
+    .mobile-app .ranking-card .card-body { display: grid !important; grid-template-columns: 24px 48px minmax(0, 1fr); gap: 10px !important; padding: 16px 12px !important; }
+    .ranking-card .card-body > :first-child { min-width: 0 !important; font-size: 24px; }
+    .ranking-card .card-body > :nth-child(2) { width: 48px !important; height: 48px !important; border-radius: 14px !important; }
+    .ranking-card .card-body > :last-child { grid-column: 3; text-align: left !important; display: flex; align-items: baseline; gap: 6px; }
+    .ranking-card .card-body > :last-child .fs-3 { font-size: 22px !important; }
+    .ranking-card .small { white-space: normal; }
+    .mobile-app .modal-dialog { margin: 0; width: 100%; max-width: 100% !important; height: 100%; max-height: none; }
+    .mobile-app .modal-content { min-height: 100%; max-height: none; border: 0; border-radius: 0; }
+    .mobile-app .modal-header { padding-top: max(16px, env(safe-area-inset-top)); position: sticky; top: 0; z-index: 2; }
+    .mobile-app .modal-body { padding: 16px; overflow-x: auto; }
+    .mobile-app .quick-match-counter { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+    .mobile-app .quick-player { min-width: 0; padding: 12px 8px; }
+    .mobile-app .quick-player h5 { overflow-wrap: anywhere; }
+    .mobile-app .quick-score { font-size: 3.5rem; }
+    .mobile-app .matches-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 359.98px) {
+    .app-brand small { display: none; }
+    .app-brand { font-size: 12px; gap: 6px; }
+    .app-brand-mark { width: 32px; height: 36px; }
+    .mobile-app .page-content { padding-left: 12px; padding-right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-app *, .mobile-app *::before, .mobile-app *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+.app-login .auth-page-wrapper { min-height: 100dvh; padding: max(24px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)) !important; display: flex; align-items: center; }
+.app-login .auth-page-content { position: relative; width: 100%; padding: 24px 0; }
+.app-login .auth-one-bg { height: 100%; opacity: .12; background-size: cover !important; }
+.app-login .shape { display: none; }
+.app-login .login-card { max-width: 460px; margin: auto; }
+.app-login .login-card h5 { font-size: 22px; font-weight: 750; }
+.app-login .login-card .btn-success { background: #c62828; border-color: #c62828; font-weight: 700; min-height: 52px; }

@@ -4,22 +4,26 @@
 <head>
     <meta charset="utf-8">
     <title>Iniciar sesion | Street Fighter 2</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#c62828">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="shortcut icon" href="{{ asset('velzon/images/favicon.ico') }}">
 
-    <script src="{{ asset('velzon/js/layout.js') }}"></script>
+    <script>
+        try {
+            if (localStorage.getItem('sf2-layout-mode') === 'dark') {
+                document.documentElement.setAttribute('data-layout-mode', 'dark');
+            }
+        } catch (e) {}
+    </script>
     <link href="{{ asset('velzon/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
     <link href="{{ asset('velzon/css/icons.min.css') }}" rel="stylesheet" type="text/css">
     <link href="{{ asset('velzon/css/app.min.css') }}" rel="stylesheet" type="text/css">
     <link href="{{ asset('velzon/css/custom.min.css') }}" rel="stylesheet" type="text/css">
-    <style>
-        .login-card { margin-top: 9rem; }
-        @media (min-width: 768px) { .login-card { margin-top: 18rem; } }
-    </style>
+    <link href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}" rel="stylesheet">
 </head>
 
-<body>
+<body class="mobile-app app-login">
     <div class="auth-page-wrapper pt-5">
         <div class="auth-one-bg-position auth-one-bg" id="auth-particles" style="background-image: url({{ asset('images/logo.png') }}); background-size: contain; background-repeat: no-repeat; background-position: center top;">
             <div class="bg-overlay" style="opacity: .35;"></div>
@@ -38,7 +42,8 @@
                         <div class="card login-card">
                             <div class="card-body p-4">
                                 <div class="text-center mt-2">
-                                    <h5 class="text-primary">Bienvenido</h5>
+                                    <div class="app-brand-mark mx-auto mb-3">SF2</div>
+                                    <h5 class="text-primary">Tu próxima batalla empieza aquí</h5>
                                     <p class="text-muted">Inicia sesion para continuar.</p>
                                 </div>
                                 <div class="p-2 mt-4">
@@ -57,7 +62,7 @@
                                             <label class="form-label" for="password-input">Contrasena</label>
                                             <div class="position-relative auth-pass-inputgroup mb-3">
                                                 <input type="password" class="form-control pe-5 @error('password') is-invalid @enderror" placeholder="Ingresa tu contrasena" id="password-input" name="password" required autocomplete="current-password">
-                                                <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon"><i class="ri-eye-fill align-middle"></i></button>
+                                                <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon" aria-label="Mostrar u ocultar contraseña"><i class="ri-eye-fill align-middle"></i></button>
                                                 @error('password')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror

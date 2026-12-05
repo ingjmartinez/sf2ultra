@@ -16,7 +16,7 @@
             </button>
         </div>
         <div class="card-body">
-            <div class="table-responsive">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Players, tabla desplazable">
                 <table class="table table-sm table-striped align-middle mb-0">
                     <thead>
                         <tr>

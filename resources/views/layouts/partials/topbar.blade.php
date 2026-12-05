@@ -13,24 +13,21 @@
                     </a>
                 </div>
 
-                <button type="button" class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger" id="topnav-hamburger-icon">
-                    <span class="hamburger-icon">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </span>
+                <button type="button" class="btn btn-icon btn-ghost-secondary app-menu-trigger" data-bs-toggle="offcanvas" data-bs-target="#app-menu" aria-controls="app-menu" aria-label="Abrir menú">
+                    <i class="ri-menu-2-line fs-22" aria-hidden="true"></i>
                 </button>
+                <a class="app-brand" href="{{ route('ranking.index') }}"><span class="app-brand-mark">SF2</span><span>Street Fighter 2<small>Tu arena de combate</small></span></a>
             </div>
 
             <div class="d-flex align-items-center">
                 <div class="ms-1 header-item">
-                    <button type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle light-dark-mode" title="Modo oscuro">
+                    <button type="button" class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle light-dark-mode" title="Cambiar tema" aria-label="Cambiar entre modo claro y oscuro">
                         <i class="bx bx-moon fs-22"></i>
                     </button>
                 </div>
 
                 <div class="dropdown ms-sm-3 header-item topbar-user">
-                    <button type="button" class="btn" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <button type="button" class="btn" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Opciones de mi cuenta">
                         <span class="d-flex align-items-center">
                             <span class="avatar-xs">
                                 <span class="avatar-title rounded-circle bg-primary">{{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}</span>

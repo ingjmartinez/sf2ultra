@@ -16,9 +16,9 @@
     @include('partials.modals.ranking')
 
     <h2>Estadisticas - Season {{ $season }}</h2>
-    <div class="table-responsive">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Estadisticas de temporada, tabla desplazable">
         <table class="table table-sm table-striped" id="seasonStatsTable">
-            <tr>
+            <thead><tr>
                 <th>Ranking Porcentaje</th>
                 <th>Jugador</th>
                 <th>Total Match</th>
@@ -28,6 +28,8 @@
                 <th>Porcentaje Derrota</th>
                 <th>Accion</th>
             </tr>
+            </thead>
+            <tbody>
             @forelse ($seasonStats as $stats)
                 <tr>
                     <td>{{ $stats['ranking_porcentaje'] }}</td>
@@ -51,6 +53,7 @@
                     <td colspan="8" class="text-center text-muted">No hay estadisticas para esta temporada.</td>
                 </tr>
             @endforelse
+            </tbody>
         </table>
     </div>
 
@@ -81,7 +84,7 @@
         </div>
     </form>
 
-    <div class="table-responsive matches-table-scroll">
+    <div class="table-responsive matches-table-scroll" tabindex="0" role="region" aria-label="Matches, tabla desplazable">
         <table class="table table-sm table-striped align-middle w-100" id="matchesTable">
             <thead>
                 <tr>

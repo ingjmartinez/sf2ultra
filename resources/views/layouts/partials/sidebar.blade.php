@@ -10,7 +10,11 @@
         return 'href="'.e(route('dashboard', ['abrir' => $id])).'"';
     };
 @endphp
-<div class="app-menu navbar-menu">
+<div class="app-menu navbar-menu offcanvas offcanvas-start mobile-menu" id="app-menu" tabindex="-1" aria-labelledby="app-menu-title">
+    <div class="offcanvas-header">
+        <h5 id="app-menu-title" class="mb-0">Tu arena SF2</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar menú"></button>
+    </div>
     <div class="navbar-brand-box">
         <a href="{{ route('ranking.index') }}" class="logo logo-dark">
             <span class="logo-sm"><span class="fw-bold fs-16 brand-text-sm">SF2</span></span>
