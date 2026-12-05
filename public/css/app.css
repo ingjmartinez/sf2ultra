@@ -625,6 +625,7 @@
 }
 .mobile-app #layout-wrapper {
     position: fixed;
+    z-index: 0;
     inset: 0;
     height: 100vh;
     height: 100dvh;
@@ -722,6 +723,9 @@
 .mobile-app .mobile-menu .navbar-nav .nav-link span { display: inline !important; }
 .mobile-app .mobile-menu .menu-title { display: block !important; }
 .mobile-app .mobile-menu .nav-link i { min-width: 22px; font-size: 20px; }
+.mobile-app > .modal-backdrop { z-index: 1055; }
+.mobile-app > .modal { z-index: 1060; }
+.mobile-app > #modalAvisoHora { z-index: 1070; }
 .mobile-app .modal-content { border-radius: 24px; border-color: var(--app-border); }
 .mobile-app .modal-header, .mobile-app .modal-footer { background: var(--app-surface); border-color: var(--app-border); }
 .mobile-app .btn-close { min-width: 44px; min-height: 44px; padding: 0; margin: -8px -8px -8px auto; }

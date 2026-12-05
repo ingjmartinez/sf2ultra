@@ -5,6 +5,7 @@
 @section('content')
     @include('partials.flash')
 
+    @push('modals')
     @include('partials.modals.season')
     @include('partials.modals.daily-report')
     @include('partials.modals.versus')
@@ -14,6 +15,7 @@
     @include('partials.modals.player')
     @include('partials.modals.player-stats')
     @include('partials.modals.ranking')
+    @endpush
 
     <h2>Estadisticas - Season {{ $season }}</h2>
     <div class="table-responsive" tabindex="0" role="region" aria-label="Estadisticas de temporada, tabla desplazable">

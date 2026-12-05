@@ -54,6 +54,7 @@
         @endforelse
     </div>
 
+    @push('modals')
     <div class="modal fade" id="modalTendencia" tabindex="-1" aria-labelledby="modalTendenciaLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable mx-auto" style="max-width: min(720px, calc(100vw - 1.5rem));">
             <div class="modal-content">
@@ -76,6 +77,7 @@
             </div>
         </div>
     </div>
+    @endpush
 @endsection
 
 @push('scripts')

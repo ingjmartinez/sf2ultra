@@ -5,8 +5,10 @@
 
 @section('content')
     @include('partials.flash')
+    @push('modals')
     @include('partials.modals.player')
     @include('partials.modals.edit-player')
+    @endpush
 
     <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between">

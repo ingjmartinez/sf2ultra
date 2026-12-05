@@ -29,7 +29,6 @@
     <a class="app-skip-link" href="#app-content">Saltar al contenido</a>
     <div id="layout-wrapper">
         @include('layouts.partials.topbar')
-        @include('layouts.partials.sidebar')
 
         <div class="vertical-overlay"></div>
 
@@ -60,12 +59,21 @@
         @include('layouts.partials.mobile-nav')
     </div>
 
+    @include('layouts.partials.sidebar')
+    @stack('modals')
+
     <script src="{{ asset('velzon/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('velzon/libs/simplebar/simplebar.min.js') }}"></script>
     <script src="{{ asset('velzon/libs/node-waves/waves.min.js') }}"></script>
     <script src="{{ asset('velzon/libs/feather-icons/feather.min.js') }}"></script>
     <script src="{{ asset('velzon/js/plugins.js') }}"></script>
     <script>
+        document.querySelectorAll('.modal').forEach(function (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+        });
+
         document.querySelector('.light-dark-mode')?.addEventListener('click', function () {
             var mode = document.documentElement.getAttribute('data-layout-mode') === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-layout-mode', mode);
