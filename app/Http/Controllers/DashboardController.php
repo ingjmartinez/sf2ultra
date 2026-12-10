@@ -54,14 +54,33 @@ class DashboardController extends Controller
             ->orderByDesc('id')
             ->paginate(10)->withQueryString();
 
+        $players = Player::with('image')->orderBy('nombre')->get(['id', 'nombre', 'image_id']);
+        $seasonReportImages = $players->mapWithKeys(fn (Player $player): array => [$player->id => $player->image?->url])->all();
+
+        foreach (GameMatch::query()
+            ->inSeason($season)
+            ->with(['ganadorImage', 'perdedorImage'])
+            ->where(fn ($query) => $query->whereNotNull('ganador_image_id')->orWhereNotNull('perdedor_image_id'))
+            ->orderByDesc('fecha')
+            ->orderByDesc('id')
+            ->get(['id', 'fecha', 'ganador_id', 'perdedor_id', 'ganador_image_id', 'perdedor_image_id']) as $match) {
+            foreach ([[$match->ganador_id, $match->ganadorImage], [$match->perdedor_id, $match->perdedorImage]] as [$playerId, $image]) {
+                if ($playerId && $image) {
+                    $seasonReportImages[$playerId] ??= $image->url;
+                }
+            }
+        }
+
         return view('dashboard', [
             'season' => $season,
             'availableSeasons' => $this->stats->availableSeasons($currentYear, $season),
-            'players' => Player::orderBy('nombre')->get(['id', 'nombre', 'image_id']),
+            'players' => $players,
+            'seasonReportImages' => $seasonReportImages,
             'images' => Image::orderBy('nombre')->get(),
             'rankings' => $ranking,
             'rankingByPlayerId' => $ranking->pluck('ranking', 'id'),
             'seasonStats' => $this->stats->seasonStats($season),
+            'seasonLeagueWins' => $this->stats->seasonLeagueWins($season),
             'reportDate' => $reportDate,
             'dailyRankings' => $daily['ranking'],
             'dailyTopImages' => $dailyTopImages,

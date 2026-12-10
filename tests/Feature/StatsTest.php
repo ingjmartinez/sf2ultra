@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\GameMatch;
+use App\Models\Image;
 use App\Models\Player;
 use App\Models\User;
 use App\Services\StatsService;
@@ -38,6 +39,93 @@ class StatsTest extends TestCase
             'fecha' => $fecha, 'ganador_id' => $w->id, 'perdedor_id' => $l->id,
             'victorias_ganador' => $vg, 'victorias_perdedor' => $vp,
         ]);
+    }
+
+    public function test_season_report_counts_one_league_per_date_using_the_daily_ranking(): void
+    {
+        $this->match('2025-06-01 13:00:00', $this->yulaw, $this->pan, 3, 0);
+        $this->match('2025-06-01 14:00:00', $this->yulaw, $this->pan, 3, 0);
+        $this->match('2025-06-03 10:00:00', $this->pan, $this->yulaw, 3, 0);
+        $this->match('2025-06-02 10:00:00', $this->pan, $this->yulaw, 3, 0);
+
+        $response = $this->get(route('dashboard', ['season' => 2025, 'abrir' => 'modalReporteSeason']));
+
+        $response->assertSee('Reporte Season')
+            ->assertSee('Total de ligas ganadas')
+            ->assertViewHas('seasonLeagueWins', fn ($rows): bool => $rows->all() === [
+                ['id' => $this->pan->id, 'nombre' => 'Pan', 'ligas_ganadas' => 2],
+                ['id' => $this->yulaw->id, 'nombre' => 'Yulaw', 'ligas_ganadas' => 1],
+            ]);
+    }
+
+    public function test_season_report_uses_the_daily_direct_match_tiebreaker(): void
+    {
+        $other = Player::factory()->create(['nombre' => 'Otro']);
+        $this->match('2024-06-01 10:00:00', $this->yulaw, $this->pan, 3, 2);
+        $this->match('2024-06-01 11:00:00', $this->pan, $other, 3, 0);
+
+        $rows = app(StatsService::class)->seasonLeagueWins('2024');
+
+        $this->assertSame(1, $rows->firstWhere('id', $this->yulaw->id)['ligas_ganadas']);
+        $this->assertSame(0, $rows->firstWhere('id', $this->pan->id)['ligas_ganadas']);
+    }
+
+    public function test_season_report_does_not_limit_league_counts_to_five_dates(): void
+    {
+        foreach (range(2, 7) as $day) {
+            $this->match("2025-06-0{$day} 10:00:00", $this->yulaw, $this->pan, 3, 0);
+        }
+
+        $rows = app(StatsService::class)->seasonLeagueWins('2025');
+
+        $this->assertSame(7, $rows->firstWhere('id', $this->yulaw->id)['ligas_ganadas']);
+        $this->assertSame(0, $rows->firstWhere('id', $this->pan->id)['ligas_ganadas']);
+    }
+
+    public function test_season_report_uses_latest_match_images_when_players_have_no_assigned_image(): void
+    {
+        $older = Image::factory()->create();
+        $latest = Image::factory()->create();
+        $assigned = Image::factory()->create();
+        $this->yulaw->update(['image_id' => $assigned->id]);
+        GameMatch::factory()->create([
+            'fecha' => '2025-06-03 10:00:00',
+            'ganador_id' => $this->yulaw->id, 'perdedor_id' => $this->pan->id,
+            'ganador_image_id' => $latest->id, 'perdedor_image_id' => $latest->id,
+        ]);
+        GameMatch::factory()->create([
+            'fecha' => '2025-06-02 10:00:00',
+            'ganador_id' => $this->pan->id, 'perdedor_id' => $this->yulaw->id,
+            'ganador_image_id' => $older->id,
+        ]);
+        GameMatch::factory()->create([
+            'fecha' => '2026-06-02 10:00:00',
+            'ganador_id' => $this->pan->id, 'perdedor_id' => $this->yulaw->id,
+            'ganador_image_id' => $older->id,
+        ]);
+
+        $this->get(route('dashboard', ['season' => 2025]))
+            ->assertViewHas('seasonReportImages', fn (array $images): bool => $images[$this->pan->id] === $latest->url
+                && $images[$this->yulaw->id] === $assigned->url);
+    }
+
+    public function test_season_report_handles_an_empty_season(): void
+    {
+        $this->get(route('dashboard', ['season' => 2024]))
+            ->assertSee('No hay ligas registradas para esta temporada.')
+            ->assertViewHas('seasonLeagueWins', fn ($rows): bool => $rows->isEmpty());
+    }
+
+    public function test_season_report_compares_only_players_active_on_each_date(): void
+    {
+        $other = Player::factory()->create(['nombre' => 'Otro']);
+        $this->match('2024-06-01 10:00:00', $this->pan, $this->yulaw, 3, 0);
+        $this->match('2024-06-02 10:00:00', $other, $this->yulaw, 3, 0);
+
+        $rows = app(StatsService::class)->seasonLeagueWins('2024');
+
+        $this->assertSame(1, $rows->firstWhere('id', $this->pan->id)['ligas_ganadas']);
+        $this->assertSame(1, $rows->firstWhere('id', $other->id)['ligas_ganadas']);
     }
 
     public function test_ranking_page_lists_season_ranking(): void

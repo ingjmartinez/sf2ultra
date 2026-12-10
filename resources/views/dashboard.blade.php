@@ -8,6 +8,7 @@
     @push('modals')
     @include('partials.modals.season')
     @include('partials.modals.daily-report')
+    @include('partials.modals.season-report')
     @include('partials.modals.versus')
     @include('partials.modals.quick-match')
     @include('partials.modals.edit-match')

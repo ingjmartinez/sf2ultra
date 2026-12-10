@@ -83,6 +83,11 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link menu-link sidebar-report" {!! $modalLink('modalReporteSeason') !!}>
+                        <i class="ri-trophy-line"></i> <span>Reporte Season</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link menu-link sidebar-versus" {!! $modalLink('modalVSDia') !!}>
                         <i class="ri-team-line"></i> <span>VS</span>
                     </a>

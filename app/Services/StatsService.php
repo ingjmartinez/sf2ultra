@@ -34,6 +34,23 @@ class StatsService
             ->map(fn (array $row, int $index) => $row + ['ranking' => $index + 1]);
     }
 
+    /** @return Collection<int, array{id: int, nombre: string, ligas_ganadas: int}> */
+    public function seasonLeagueWins(string $season): Collection
+    {
+        $results = $this->resultsForSeason($season);
+        $players = $this->ranking($results);
+        $wins = $results
+            ->groupBy(fn (PlayerResult $result): string => $result->match->fecha->format('Y-m-d'))
+            ->map(fn (Collection $rows): int => $this->dailyRanking($rows)->first()['id'])
+            ->countBy();
+
+        return $players->map(fn (array $player): array => [
+            'id' => $player['id'],
+            'nombre' => $player['nombre'],
+            'ligas_ganadas' => $wins->get($player['id'], 0),
+        ])->sortBy([['ligas_ganadas', 'desc'], ['nombre', 'asc']])->values();
+    }
+
     /** @return Collection<int, array<string, mixed>> */
     public function seasonStats(string $season): Collection
     {
@@ -161,6 +178,7 @@ class StatsService
 
         $this->resultsForSeason($season)
             ->reverse()
+            ->sortBy(fn (PlayerResult $result): string => $result->match->fecha->format('Y-m-d H:i:s'))
             ->groupBy(fn (PlayerResult $r) => $r->player->id)
             ->each(function (Collection $rows, int $playerId) use (&$trends, $days) {
                 $wins = 0;

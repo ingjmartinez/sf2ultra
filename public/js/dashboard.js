@@ -940,6 +940,121 @@ quickRegisterButton.addEventListener("click", () => {
     showQuickSetup();
     setQuickSetupMessage("Selecciona los dos jugadores.", "info");
 });
+function getSeasonReportData() {
+    const rows = Array.from(document.querySelectorAll("#seasonReportTable tbody tr"))
+        .filter(row => row.cells.length === 3);
+
+    return {
+        rows: rows.map(row => Array.from(row.cells).map(cell => cell.textContent.trim())),
+        images: rows.map(row => row.cells[1].querySelector("img")?.src)
+    };
+}
+
+async function seasonReportBlob() {
+    const report = getSeasonReportData();
+    const sizes = report.rows.map((_, index) => [96, 78, 68][index] || 44);
+    const images = await Promise.all(report.images.map(async src => [null, await loadReportImage(src), null]));
+    const canvas = document.createElement("canvas");
+    canvas.width = 1100;
+    canvas.height = 270 + sizes.reduce((total, height) => total + height, 0);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f4f7fb";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(0, 0, canvas.width, 112);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "800 42px Arial";
+    ctx.fillText("Reporte Season", 550, 48);
+    ctx.font = "700 24px Arial";
+    ctx.fillText(`Season ${selectedSeason}`, 550, 84);
+    drawDailyReportTable(ctx, "Total de ligas ganadas", ["#", "Jugador", "Ligas ganadas"], report.rows, 158, [70, 650, 260], images, sizes);
+
+    return new Promise((resolve, reject) => {
+        try {
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("No se pudo crear la imagen.")), "image/jpeg", 0.92);
+        } catch (error) {
+            reject(error);
+        }
+    });
+}
+
+let preparedSeasonReportBlob = null;
+let preparingSeasonReport = null;
+
+document.getElementById("modalReporteSeason").addEventListener("shown.bs.modal", () => {
+    preparingSeasonReport = seasonReportBlob();
+    preparingSeasonReport.then(blob => { preparedSeasonReportBlob = blob; }).catch(() => {
+        preparedSeasonReportBlob = null;
+        preparingSeasonReport = null;
+    });
+});
+
+document.getElementById("seasonReportImageButton").addEventListener("click", async () => {
+    try {
+        const blob = preparedSeasonReportBlob || await (preparingSeasonReport || seasonReportBlob());
+        downloadBlob(blob, `reporte-season-${selectedSeason}.jpg`);
+    } catch (error) {
+        showDailyReportError();
+    }
+});
+
+document.getElementById("seasonReportShareButton").addEventListener("click", async () => {
+    try {
+        const blob = preparedSeasonReportBlob || await (preparingSeasonReport || seasonReportBlob());
+        const file = new File([blob], `reporte-season-${selectedSeason}.jpg`, { type: "image/jpeg" });
+
+        if (navigator.share && navigator.canShare?.({ files: [file] })) {
+            try {
+                await navigator.share({ title: "Reporte Season", text: `Total de ligas ganadas - Season ${selectedSeason}`, files: [file] });
+                return;
+            } catch (error) {
+                if (error.name === "AbortError") {
+                    return;
+                }
+            }
+        }
+
+        downloadBlob(blob, file.name);
+        Swal.fire({ icon: "info", title: "Reporte descargado", text: "Puedes compartir el JPG descargado." });
+    } catch (error) {
+        showDailyReportError();
+    }
+});
+
+document.getElementById("seasonReportPrintButton").addEventListener("click", () => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+        Swal.fire({ icon: "info", title: "Permite las ventanas emergentes para imprimir" });
+        return;
+    }
+
+    const report = getSeasonReportData();
+    const rows = report.rows.map((row, index) => `<tr>${row.map((cell, column) => {
+        const image = column === 1 && report.images[index] ? `<img src="${escapeHtml(report.images[index])}" alt="">` : "";
+        return `<td>${image}${escapeHtml(cell)}</td>`;
+    }).join("")}</tr>`).join("");
+    printWindow.document.write(`<!doctype html><html lang="es"><head><title>Reporte Season ${escapeHtml(selectedSeason)}</title>
+        <style>body{font-family:Arial,sans-serif;margin:32px;color:#111827}h1,h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #ddd}th{background:#e8edf6}img{width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:12px}tbody tr:first-child{font-weight:bold;background:#fff4ce}tr{break-inside:avoid}</style>
+        </head><body><h1>Reporte Season</h1><p>Season ${escapeHtml(selectedSeason)}</p><h2>Total de ligas ganadas</h2>
+        <table><thead><tr><th>#</th><th>Jugador</th><th>Total de ligas ganadas</th></tr></thead><tbody>${rows || '<tr><td colspan="3">No hay ligas registradas para esta temporada.</td></tr>'}</tbody></table></body></html>`);
+    printWindow.document.close();
+    Promise.all(Array.from(printWindow.document.images).map(image => new Promise(resolve => {
+        if (image.complete) {
+            resolve();
+        } else {
+            image.onload = resolve;
+            image.onerror = resolve;
+            setTimeout(resolve, 5000);
+        }
+    }))).then(() => {
+        if (!printWindow.closed) {
+            printWindow.focus();
+            printWindow.print();
+        }
+    });
+});
+
 dailyReportShareButton.addEventListener("click", shareDailyReport);
 dailyReportImageButton.addEventListener("click", exportDailyReportImage);
 dailyReportPrintButton.addEventListener("click", printDailyReport);
