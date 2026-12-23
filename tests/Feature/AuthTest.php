@@ -6,6 +6,7 @@ use App\Models\Player;
 use App\Models\User;
 use Database\Seeders\AdminUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -41,13 +42,38 @@ class AuthTest extends TestCase
         $this->admin();
 
         $this->post(route('login.store'), ['email' => 'admin@helppro.tech', 'password' => 'Banjersing'])
-            ->assertRedirect(route('ranking.index'));
+            ->assertRedirect(route('ranking.index'))
+            ->assertCookieMissing(Auth::guard()->getRecallerName());
         $this->assertAuthenticated();
 
         $this->get(route('ranking.index'))->assertOk()->assertSee('Ranking - Season')->assertSee('Salir');
         $this->get(route('dashboard'))->assertOk()->assertSee('data-bs-target="#modalPleitoMovil"', false)->assertSee('Salir');
 
-        $this->post(route('logout'))->assertRedirect(route('ranking.index'));
+        $this->post(route('logout'))->assertRedirect(route('login'));
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_remembered_login_restores_the_session_and_logout_revokes_it(): void
+    {
+        $user = $this->admin();
+        $cookieName = Auth::guard()->getRecallerName();
+
+        $response = $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'Banjersing',
+            'remember' => '1',
+        ])->assertRedirect(route('ranking.index'))->assertCookieNotExpired($cookieName);
+        $rememberCookie = $response->getCookie($cookieName)->getValue();
+
+        $this->flushSession();
+        Auth::forgetGuards();
+        $this->withCookie($cookieName, $rememberCookie)->get(route('login'))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue(Auth::viaRemember());
+
+        $this->post(route('logout'))->assertRedirect(route('login'))->assertCookieExpired($cookieName);
+        Auth::forgetGuards();
         $this->get(route('dashboard'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
@@ -66,9 +92,11 @@ class AuthTest extends TestCase
         $this->admin();
 
         $this->from(route('login'))
-            ->post(route('login.store'), ['email' => 'admin@helppro.tech', 'password' => 'incorrecta'])
+            ->post(route('login.store'), ['email' => 'admin@helppro.tech', 'password' => 'incorrecta', 'remember' => '1'])
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('email')
+            ->assertSessionHasInput('remember', '1')
+            ->assertCookieMissing(Auth::guard()->getRecallerName());
         $this->assertGuest();
     }
 

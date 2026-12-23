@@ -3,11 +3,10 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Iniciar sesion | Street Fighter 2</title>
+    <title>Iniciar sesión | Street Fighter 2</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#c62828">
+    @include('layouts.partials.pwa-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="shortcut icon" href="{{ asset('velzon/images/favicon.ico') }}">
 
     <script>
         try {
@@ -25,7 +24,7 @@
 
 <body class="mobile-app app-login">
     <div class="auth-page-wrapper pt-5">
-        <div class="auth-one-bg-position auth-one-bg" id="auth-particles" style="background-image: url({{ asset('images/logo.png') }}); background-size: contain; background-repeat: no-repeat; background-position: center top;">
+        <div class="auth-one-bg-position auth-one-bg" style="background-image: url({{ asset('images/logo.png') }}); background-size: contain; background-repeat: no-repeat; background-position: center top;">
             <div class="bg-overlay" style="opacity: .35;"></div>
 
             <div class="shape">
@@ -44,7 +43,7 @@
                                 <div class="text-center mt-2">
                                     <div class="app-brand-mark mx-auto mb-3">SF2</div>
                                     <h5 class="text-primary">Tu próxima batalla empieza aquí</h5>
-                                    <p class="text-muted">Inicia sesion para continuar.</p>
+                                    <p class="text-muted">Inicia sesión para continuar.</p>
                                 </div>
                                 <div class="p-2 mt-4">
                                     <form method="post" action="{{ route('login.store') }}">
@@ -52,17 +51,17 @@
 
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Correo</label>
-                                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="Ingresa tu correo" required autofocus autocomplete="username">
+                                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="Ingresa tu correo" required autocomplete="username" autocapitalize="none" spellcheck="false">
                                             @error('email')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
 
                                         <div class="mb-3">
-                                            <label class="form-label" for="password-input">Contrasena</label>
+                                            <label class="form-label" for="password-input">Contraseña</label>
                                             <div class="position-relative auth-pass-inputgroup mb-3">
-                                                <input type="password" class="form-control pe-5 @error('password') is-invalid @enderror" placeholder="Ingresa tu contrasena" id="password-input" name="password" required autocomplete="current-password">
-                                                <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon" aria-label="Mostrar u ocultar contraseña"><i class="ri-eye-fill align-middle"></i></button>
+                                                <input type="password" class="form-control pe-5 @error('password') is-invalid @enderror" placeholder="Ingresa tu contraseña" id="password-input" name="password" required autocomplete="current-password">
+                                                <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted" type="button" id="password-addon" aria-label="Mostrar contraseña" aria-pressed="false" hidden><i class="ri-eye-fill align-middle" aria-hidden="true"></i></button>
                                                 @error('password')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
@@ -70,14 +69,15 @@
                                         </div>
 
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="remember" value="1" id="auth-remember-check">
-                                            <label class="form-check-label" for="auth-remember-check">Recordarme</label>
+                                            <input class="form-check-input" type="checkbox" name="remember" value="1" id="auth-remember-check" @checked(old('remember') === '1')>
+                                            <label class="form-check-label" for="auth-remember-check">Mantener mi sesión en este dispositivo</label>
                                         </div>
 
                                         <div class="mt-4">
                                             <button class="btn btn-success w-100" type="submit">Entrar</button>
                                         </div>
                                     </form>
+                                    @include('layouts.partials.pwa-install')
                                 </div>
                             </div>
                         </div>
@@ -99,15 +99,7 @@
         </footer>
     </div>
 
-    <script src="{{ asset('velzon/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('velzon/libs/simplebar/simplebar.min.js') }}"></script>
-    <script src="{{ asset('velzon/libs/node-waves/waves.min.js') }}"></script>
-    <script src="{{ asset('velzon/libs/feather-icons/feather.min.js') }}"></script>
-    <script src="{{ asset('velzon/js/pages/plugins/lord-icon-2.1.0.js') }}"></script>
-    <script src="{{ asset('velzon/js/plugins.js') }}"></script>
-    <script src="{{ asset('velzon/libs/particles.js/particles.js') }}"></script>
-    <script src="{{ asset('velzon/js/pages/particles.app.js') }}"></script>
-    <script src="{{ asset('velzon/js/pages/password-addon.init.js') }}"></script>
+    <script src="{{ asset('js/login.js') }}?v={{ filemtime(public_path('js/login.js')) }}"></script>
 </body>
 
 </html>

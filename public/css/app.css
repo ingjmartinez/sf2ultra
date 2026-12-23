@@ -716,7 +716,7 @@
     box-shadow: none;
     transform: translateX(-100%) !important;
 }
-.mobile-app .mobile-menu.show { transform: none !important; }
+.mobile-app .mobile-menu:is(.showing, .show):not(.hiding) { transform: none !important; }
 .mobile-menu .offcanvas-header { flex-shrink: 0; border-bottom: 1px solid var(--app-border); }
 .mobile-menu #scrollbar { height: auto !important; overflow-y: auto; flex: 1; }
 .mobile-app .mobile-menu .navbar-nav .nav-link { display: flex !important; align-items: center; gap: 8px; min-height: 48px; padding: 12px !important; }
@@ -765,6 +765,9 @@
     .mobile-app .modal-content { min-height: 100%; max-height: none; border: 0; border-radius: 0; }
     .mobile-app .modal-header { padding-top: max(16px, env(safe-area-inset-top)); position: sticky; top: 0; z-index: 2; }
     .mobile-app .modal-body { padding: 16px; overflow-x: auto; }
+    .mobile-app .modal :is(.modal-header, .modal-body, .modal-footer) {
+        padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+    }
     .mobile-app .quick-match-counter { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
     .mobile-app .quick-player { min-width: 0; padding: 12px 8px; }
     .mobile-app .quick-player h5 { overflow-wrap: anywhere; }
@@ -776,7 +779,7 @@
     .app-brand small { display: none; }
     .app-brand { font-size: 12px; gap: 6px; }
     .app-brand-mark { width: 32px; height: 36px; }
-    .mobile-app .page-content { padding-left: 12px; padding-right: 12px; }
+    .mobile-app .page-content { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -790,3 +793,25 @@
 .app-login .login-card { max-width: 460px; margin: auto; }
 .app-login .login-card h5 { font-size: 22px; font-weight: 750; }
 .app-login .login-card .btn-success { background: #c62828; border-color: #c62828; font-weight: 700; min-height: 52px; }
+.app-login .auth-page-content {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.app-login #password-addon { min-width: 44px; min-height: 48px; }
+.app-install { color: var(--app-muted); font-size: .875rem; }
+.app-install summary { display: list-item; min-height: 44px; padding-block: 11px; cursor: pointer; color: var(--app-ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .mobile-app .page-content,
+    .app-login .login-card { animation: app-enter 230ms ease-out both; }
+    .app-nav-item,
+    .app-login .btn-success { transition: transform 140ms ease, background-color 140ms ease, color 140ms ease; }
+    .app-nav-item:active,
+    .app-login .btn-success:active { transform: scale(.96); }
+    .mobile-app .modal.fade .modal-dialog { transform: translateY(16px); transition: transform 210ms ease-out; }
+    .mobile-app .modal.show .modal-dialog { transform: none; }
+}
+
+@keyframes app-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}

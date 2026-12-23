@@ -1698,3 +1698,22 @@ function shareVSReport() {
 }
 
 document.getElementById('vsShareButton').addEventListener('click', shareVSReport);
+
+function openRequestedDashboardModal() {
+    const url = new URL(window.location.href);
+    const modalId = url.searchParams.get("abrir");
+
+    if (modalId === null) {
+        return;
+    }
+
+    url.searchParams.delete("abrir");
+    history.replaceState(history.state, document.title, `${url.pathname}${url.search}${url.hash}`);
+
+    const modal = document.getElementById(modalId);
+    if (modal?.classList.contains("modal")) {
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    }
+}
+
+openRequestedDashboardModal();

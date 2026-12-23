@@ -103,6 +103,7 @@
                     </a>
                 </li>
             </ul>
+            @include('layouts.partials.pwa-install')
         </div>
     </div>
 
